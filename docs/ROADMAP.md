@@ -168,3 +168,5 @@ That page went from no result in 2 minutes to about 20 s. DNS answers are also c
 - Core Web Vitals element names and files come from PageSpeed. The browser fallback names only the kind of element.
 - Mapping to source components is not possible from outside a site: the report gives selectors and files.
 - The scan of georgemridun.dev used for the portfolio telemetry ran without AI, PageSpeed or the browser service, and the panel says so.
+
+Search guidance review (2026-12-07; 47 fixture sites, 99 seeded problems, 0 false positives): see PRD section 14. FAQPage advice retired, snippet rules and robots.txt usage preferences checked, 21 AI crawlers listed in the report, llms.txt down to one point, retired schema types and a failing robots.txt reported. Also a site-wide credit link and a link-preview image.

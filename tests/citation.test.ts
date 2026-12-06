@@ -53,11 +53,10 @@ describe("runCitationChecks", () => {
     expect(f.evidence[0]!.note).toMatch(/260 words/);
   });
 
-  it("flags FAQ content that has no FAQPage markup", () => {
+  it("does not ask for FAQPage markup on FAQ content, now that Google has retired FAQ rich results", () => {
     const qa = [1, 2, 3].map((i) => `<h2>Question number ${i} here?</h2><p>${para(30)}</p>`).join("");
     const html = HEALTHY.replace("</body>", `${qa}</body>`);
-    const f = runCitationChecks(snap(html)).outcomes.find((x) => x.id === "schema-fit")!.finding!;
-    expect(f.title).toMatch(/FAQPage/);
+    expect(runCitationChecks(snap(html)).outcomes.find((x) => x.id === "schema-fit")?.finding).toBeUndefined();
   });
 
   it("scores each page it read, so a weak inner page shows up", () => {

@@ -67,6 +67,9 @@ function FindingCard({ f, open }: { f: Finding; open?: boolean }) {
 }
 
 /** One honest sentence about how much of the sitemap the crawl covered, and why when it was not all of it. */
+const AI_ROLE_LABEL = { search: "AI search", google: "Google", user: "User-requested", training: "Training" } as const;
+const preference = (v: boolean | null) => (v === null ? "not stated" : v ? "allowed" : "refused");
+
 function coverageText(c: NonNullable<NonNullable<Report["insights"]>["crawl"]>["coverage"] & object): string {
   const kids = c.childSitemaps;
   const base = `${c.sitemapUrls.toLocaleString("en-US")} pages in the sitemap, ${c.fetched} fetched beyond the ones read first.`;
@@ -130,6 +133,7 @@ export default function ReportView({ report, permalink = true }: { report: Repor
     "fixes",
     report.pageTable.length > 0 ? "pages" : null,
     report.insights?.citation ? "citation" : null,
+    report.insights?.aiAccess ? "aiaccess" : null,
     report.insights?.vitals ? "vitals" : null,
     report.insights?.crawl ? "crawl" : null,
     report.fixKit.length > 0 ? "kit" : null,
@@ -409,6 +413,52 @@ export default function ReportView({ report, permalink = true }: { report: Repor
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {report.insights?.aiAccess && (
+        <div>
+          <SectionLabel n={n("aiaccess")}>AI crawler access</SectionLabel>
+          <p className="mt-2 text-xs leading-relaxed text-muted">
+            What robots.txt lets each AI crawler do, and what each one governs. Blocking a training crawler is a choice, not a problem.
+          </p>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="font-mono text-muted"><tr><th className="py-1 pr-3 font-normal">Crawler</th><th className="py-1 pr-3 font-normal">Kind</th><th className="py-1 pr-3 font-normal">robots.txt</th><th className="py-1 font-normal">What it governs</th></tr></thead>
+              <tbody className="text-ink-soft">
+                {report.insights.aiAccess.crawlers.map((c) => (
+                  <tr key={c.bot} className="border-t border-line align-top">
+                    <td className="py-1.5 pr-3 font-mono">{c.bot}</td>
+                    <td className="py-1.5 pr-3">{AI_ROLE_LABEL[c.role]}</td>
+                    <td className={`py-1.5 pr-3 font-mono ${c.allowed ? "" : c.role === "training" ? "text-muted" : "text-alert"}`}>{c.allowed ? "allowed" : "blocked"}</td>
+                    <td className="py-1.5">{c.governs}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+            <div>
+              <dt className="font-mono text-[11px] uppercase tracking-widest text-muted">Usage preferences in robots.txt</dt>
+              <dd>
+                {report.insights.aiAccess.signals
+                  ? `Search ${preference(report.insights.aiAccess.signals.search)}, AI answers ${preference(report.insights.aiAccess.signals.aiInput)}, AI training ${preference(report.insights.aiAccess.signals.aiTrain)}`
+                  : "None declared (no Content-Signal or Content-Usage line)"}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[11px] uppercase tracking-widest text-muted">Snippet rules</dt>
+              <dd className={report.insights.aiAccess.snippetBlock ? "text-alert" : ""}>
+                {report.insights.aiAccess.snippetBlock
+                  ? `${report.insights.aiAccess.snippetBlock} keeps the page out of Google's AI Overviews and AI Mode`
+                  : "Nothing stops Google quoting the page in AI Overviews and AI Mode"}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[11px] uppercase tracking-widest text-muted">llms.txt</dt>
+              <dd>{report.insights.aiAccess.llmsTxt ? "Present" : "Absent"}. Google does not use it.</dd>
+            </div>
+          </dl>
         </div>
       )}
 

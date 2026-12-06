@@ -178,8 +178,24 @@ describe("reportToMarkdown insights", () => {
       authority: null,
       aiExtraction: [{ id: "who", label: "Who", kind: "fact" as const, extractable: true, quote: "Acme makes shelving" }],
     },
+    aiAccess: {
+      crawlers: [
+        { bot: "OAI-SearchBot", role: "search" as const, governs: "ChatGPT search", allowed: true },
+        { bot: "GPTBot", role: "training" as const, governs: "OpenAI model training only", allowed: false },
+      ],
+      signals: { search: true, aiInput: false, aiTrain: null, lines: ["Content-Signal: search=yes, ai-input=no"] },
+      snippetBlock: null,
+      llmsTxt: false,
+    },
     schemaGaps: [],
   };
+
+  it("adds an AI crawler access section with each crawler and the declared preferences", () => {
+    const md = reportToMarkdown({ ...REPORT, insights });
+    expect(md).toContain("## AI crawler access");
+    expect(md).toMatch(/\| GPTBot \| Training \| blocked \|/);
+    expect(md).toMatch(/search allowed, use in AI answers refused, AI training not stated/);
+  });
 
   it("adds vitals, crawl and citation sections", () => {
     const md = reportToMarkdown({ ...REPORT, insights });

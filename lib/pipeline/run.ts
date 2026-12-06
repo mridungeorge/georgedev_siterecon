@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import * as cheerio from "cheerio";
 import { collectSnapshot, type PageFetcher, type SiteSnapshot } from "@/lib/snapshot";
 import { runTechnicalChecks } from "@/lib/checks/technical";
-import { runGeoChecks } from "@/lib/checks/geo";
+import { aiAccess, runGeoChecks } from "@/lib/checks/geo";
 import { runContentChecks } from "@/lib/checks/content";
 import { runMarketingChecks } from "@/lib/checks/marketing";
 import { runPerformanceChecks, type PageSpeedDeps } from "@/lib/checks/performance";
@@ -204,7 +204,12 @@ export async function runScan(target: URL, deps: RunDeps): Promise<Report> {
     }
   }
 
-  const insights: Insights = { vitals: null, crawl: null, citation: null, schemaGaps: [] };
+  const insights: Insights = { vitals: null, crawl: null, citation: null, aiAccess: null, schemaGaps: [] };
+  try {
+    insights.aiAccess = aiAccess(snapshot);
+  } catch {
+    // the table is extra detail: without it the report is still complete
+  }
   let authoritySignals: AuthoritySignals | null = null;
 
   throwIfCancelled();

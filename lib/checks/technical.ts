@@ -34,6 +34,16 @@ function sitemapLocs(xml: string): string[] {
 
 const MAX_EVIDENCE = 6;
 
+/**
+ * Structured data types Google has stopped showing and that nothing else in Search reads, with when.
+ * FAQPage (retired 7 May 2026) and ClaimReview are left out on purpose: other tools still read them,
+ * so having them is harmless and is not reported.
+ */
+const RETIRED_TYPES: Record<string, string> = {
+  HowTo: "how-to rich results were removed in September 2023",
+  SpecialAnnouncement: "special announcement results were retired in July 2025",
+};
+
 export function runTechnicalChecks(s: SiteSnapshot): CheckOutcome[] {
   const { outcomes, check } = makeChecker("technical");
   const $ = cheerio.load(s.home.body);
@@ -142,6 +152,18 @@ export function runTechnicalChecks(s: SiteSnapshot): CheckOutcome[] {
     evidence: at("first image without alt", $.html(missingAlt.first())),
   });
 
+  // Only when robots.txt answered with a server error. RFC 9309 tells crawlers to treat that as "everything
+  // is disallowed", and Google stops crawling the site until the file answers again.
+  if (s.robotsStatus !== undefined && s.robotsStatus >= 500) {
+    check("robots-reachable", 6, false, {
+      severity: "critical", effort: "medium",
+      title: `robots.txt answers with a server error (HTTP ${s.robotsStatus})`,
+      detail: "When robots.txt returns a 5xx error, crawlers that follow the standard (RFC 9309), Google included, treat the whole site as off limits until the file answers again. A missing file (404) is fine. A failing one is not.",
+      fix: "Make /robots.txt return 200 with valid rules, or 404 if the site has none. Check that a firewall or bot protection is not answering it with an error.",
+      evidence: [{ url: `${s.origin}/robots.txt`, note: `returned HTTP ${s.robotsStatus}` }],
+    });
+  }
+
   check("robots-txt", 3, s.robotsTxt !== null, {
     severity: "low", effort: "low",
     title: "The site has no robots.txt file",
@@ -226,6 +248,18 @@ export function runTechnicalChecks(s: SiteSnapshot): CheckOutcome[] {
     fix: "Fill in every property listed in the evidence with the real value, and remove any template text.",
     evidence: problems.slice(0, MAX_EVIDENCE).map((p): Evidence => ({ url, note: describeProblem(p), ...(p.text ? { quote: clip(p.text) } : {}) })),
   });
+
+  // ---- Only when the page has structured data: is any of it a type Google has retired? ----
+  if (blocks.some((b) => b.error === undefined)) {
+    const retired = Object.keys(RETIRED_TYPES).filter((t) => nodesOfType(blocks, new Set([t])).length > 0);
+    check("schema-current", 1, retired.length === 0, {
+      severity: "low", effort: "low",
+      title: `${retired.join(" and ")} structured data no longer does anything in Google`,
+      detail: `Google has retired the search features this markup was for: ${retired.map((t) => RETIRED_TYPES[t]).join("; ")}. The markup is not penalised, but it earns nothing, and time spent maintaining it is better spent on types Google still shows.`,
+      fix: "Leave the markup if another tool uses it, otherwise remove it. Put the effort into Organization or LocalBusiness, Product, Article and Breadcrumb markup, which Google still uses.",
+      evidence: retired.map((t): Evidence => ({ url, note: `${t}: ${RETIRED_TYPES[t]}` })),
+    });
+  }
 
   // ---- Canonical: if there is one, it must be this page ----
   const canonicalKey = canonicalHref ? pageKey(canonicalHref, url) : null;

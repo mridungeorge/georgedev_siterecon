@@ -128,7 +128,7 @@ describe("computeGaps", () => {
         withPassed("c.example", ["technical:canonical"]),
       ]);
       expect(gaps[0]).toBe("3 of 3 competitors pass this check and you do not: Has a canonical link.");
-      expect(gaps[1]).toBe("2 of 3 competitors pass this check and you do not: Has an llms.txt file (a small bonus).");
+      expect(gaps[1]).toBe("2 of 3 competitors pass this check and you do not: Has an llms.txt file (one point: Google does not use it, some other AI tools do).");
     });
     it("leaves out a problem that fewer than half of them avoid", () => {
       const gaps = computeGaps(mine, [withPassed("a.example", ["geo:llms-txt"]), withPassed("b.example", []), withPassed("c.example", ["technical:canonical"]), withPassed("d.example", [])].map((r, i) => (i === 1 || i === 3 ? { ...r, passed: ["technical:title"] } : r)));

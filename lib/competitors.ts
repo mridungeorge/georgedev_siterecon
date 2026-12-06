@@ -53,7 +53,6 @@ export interface SiteProfile {
 
 /** What to add for each kind of structured data, in the words of schema.org. Only types competitors commonly use. */
 const SCHEMA_ADVICE: Record<string, string> = {
-  FAQPage: "FAQPage with mainEntity: a list of Question items, each with a name and an acceptedAnswer.text",
   Product: "Product with name, image, description and offers (price, priceCurrency, availability)",
   Article: "Article with headline, datePublished, author and image",
   BlogPosting: "BlogPosting with headline, datePublished, author and image",
@@ -62,7 +61,6 @@ const SCHEMA_ADVICE: Record<string, string> = {
   BreadcrumbList: "BreadcrumbList with an itemListElement for each level of the path",
   AggregateRating: "AggregateRating with ratingValue and reviewCount, inside the item being rated",
   WebSite: "WebSite with name and url",
-  HowTo: "HowTo with name and a list of step items",
 };
 const STOPWORDS = new Set(["this", "that", "with", "from", "your", "have", "will", "about", "more", "what", "when", "where", "which", "their", "them", "they", "home", "page", "shop", "online", "welcome", "best", "quality", "products", "product", "service", "services", "contact", "australia", "australian", "free", "view", "news", "blog", "menu", "search"]);
 

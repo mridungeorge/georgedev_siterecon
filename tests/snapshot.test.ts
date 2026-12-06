@@ -55,6 +55,7 @@ describe("collectSnapshot", () => {
     const { fetchPage } = site({ [`${O}/`]: page(`${O}/`, "<html><body>hi</body></html>") });
     const { snapshot } = await collectSnapshot(new URL(`${O}/`), fetchPage);
     expect(snapshot.robotsTxt).toBeNull();
+    expect(snapshot.robotsStatus).toBe(404);
     expect(snapshot.sitemapXml).toBeNull();
     expect(snapshot.llmsTxt).toBeNull();
     expect(snapshot.pages).toEqual([]);

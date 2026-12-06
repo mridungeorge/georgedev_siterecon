@@ -83,13 +83,6 @@ if (report.overallScore === null || report.overallScore < min) {
 
 /** Starting points for the schema types competitors publish, with every value the page does not state marked REPLACE. */
 const FILL_IN: Record<string, (s: SiteSnapshot, home: cheerio.CheerioAPI) => Record<string, unknown>> = {
-  FAQPage: () => ({
-    "@context": "https://schema.org", "@type": "FAQPage",
-    mainEntity: [
-      { "@type": "Question", name: "REPLACE: a question customers ask", acceptedAnswer: { "@type": "Answer", text: "REPLACE: the answer, as it appears on the page" } },
-      { "@type": "Question", name: "REPLACE: a second question", acceptedAnswer: { "@type": "Answer", text: "REPLACE: its answer" } },
-    ],
-  }),
   Product: (s, home) => ({
     "@context": "https://schema.org", "@type": "Product", name: "REPLACE: product name",
     ...(oneLine(home('meta[property="og:image"]').attr("content") ?? "") ? { image: oneLine(home('meta[property="og:image"]').attr("content") ?? "") } : { image: "REPLACE: image address" }),

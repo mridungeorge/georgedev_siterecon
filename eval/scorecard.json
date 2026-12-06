@@ -1,12 +1,12 @@
 {
-  "fixtures": 42,
-  "expectedFindings": 95,
-  "foundExpected": 95,
+  "fixtures": 47,
+  "expectedFindings": 99,
+  "foundExpected": 99,
   "recall": 1,
   "falsePositives": 0,
   "evidenceValid": true,
   "deterministic": true,
   "failures": [],
-  "ranOn": "2026-10-16",
+  "ranOn": "2026-12-06",
   "recallFloor": 0.95
 }

@@ -148,7 +148,24 @@ export const FIXTURES: Record<string, Fixture> = {
   "canonical-to-home": healthy("canonical-to-home", {
     files: { "/about": page(INNER_PAGES["/about"]!.body.replace("</head>", '<link rel="canonical" href="https://canonical-to-home.test/"></head>'), { ...HSTS, ...FRESH, ...SECURITY }) },
   }),
-  // Three questions answered on the page, with no FAQPage markup.
+  // A no-snippet rule: Google documents that it also keeps the page out of AI Overviews and AI Mode.
+  "no-snippet": healthy("no-snippet", { html: HEALTHY_HTML.replace("<head>", '<head><meta name="robots" content="index, nosnippet">') }),
+  // robots.txt lets every crawler in but declares that the content may not be used in AI answers.
+  "ai-input-refused": healthy("ai-input-refused", {
+    robots: "User-agent: *\nContent-Signal: search=yes, ai-input=no, ai-train=no\nAllow: /\nSitemap: https://healthy-bakery.test/sitemap.xml\n",
+  }),
+  // Refusing AI training alone, in either spelling, is a choice. Nothing may be reported.
+  "ai-train-refused": healthy("ai-train-refused", {
+    robots: "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nContent-Usage: train-ai=n\nAllow: /\nSitemap: https://healthy-bakery.test/sitemap.xml\n",
+  }),
+  // HowTo markup, which Google stopped showing in 2023, beside the healthy markup.
+  "retired-schema": healthy("retired-schema", {
+    html: HEALTHY_HTML.replace("</head>", '<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"How to order a cake","step":[{"@type":"HowToStep","text":"Choose a size"}]}</script></head>'),
+  }),
+  // robots.txt answers with a server error, which crawlers read as "the whole site is off limits".
+  "robots-error": healthy("robots-error", { files: { "/robots.txt": { body: "Internal Server Error", contentType: "text/plain", status: 500 } } }),
+  // Three questions answered on the page, with no FAQPage markup. Since Google retired FAQ rich
+  // results (May 2026) that is not a problem, so nothing may be reported.
   "faq-no-schema": healthy("faq-no-schema", {
     html: HEALTHY_HTML.replace(
       "<h2>How do I order a custom cake?</h2>",

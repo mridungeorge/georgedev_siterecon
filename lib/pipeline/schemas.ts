@@ -202,6 +202,15 @@ export const InsightsSchema = z.object({
     /** What a model could lift, each answer backed by a quote from the page. Empty without an AI service. */
     aiExtraction: z.array(z.object({ id: z.string(), label: z.string(), kind: z.enum(["fact", "keyword"]).default("fact"), extractable: z.boolean(), quote: z.string() })).default([]),
   }).nullable().default(null),
+  /** Who may read and use the site for AI: each crawler's access, declared usage preferences and snippet rules. */
+  aiAccess: z.object({
+    crawlers: z.array(z.object({ bot: z.string(), role: z.enum(["search", "google", "user", "training"]), governs: z.string(), allowed: z.boolean() })),
+    signals: z.object({
+      search: z.boolean().nullable(), aiInput: z.boolean().nullable(), aiTrain: z.boolean().nullable(), lines: z.array(z.string()),
+    }).nullable().default(null),
+    snippetBlock: z.string().nullable().default(null),
+    llmsTxt: z.boolean().default(false),
+  }).nullable().default(null),
   schemaGaps: z.array(z.object({
     url: z.string(),
     type: z.enum(["FAQPage", "Article", "Product"]),

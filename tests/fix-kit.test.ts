@@ -154,12 +154,9 @@ describe("buildFixKit", () => {
     const words = (n: number) => Array.from({ length: n }, () => "word").join(" ");
     const faq = `<html><head><title>Help | Acme</title></head><body><h1>Help</h1>${[1, 2, 3].map((i) => `<h2>Question ${i} about delivery?</h2><p>${words(30)}</p>`).join("")}</body></html>`;
 
-    it("builds FAQPage JSON-LD from the questions on the page when the citation finding fired", () => {
+    it("never builds FAQPage JSON-LD, which Google no longer shows", () => {
       const kit = buildFixKit(snapshot(faq), modulesWith("citation:schema-fit"), null);
-      const item = kit.find((k) => k.id.startsWith("schema-faqpage"))!;
-      expect(item.language).toBe("json");
-      expect(JSON.parse(item.content)["@type"]).toBe("FAQPage");
-      expect(item.forFindings).toEqual(["citation:schema-fit"]);
+      expect(kit.some((k) => /faqpage/i.test(k.id))).toBe(false);
     });
 
     it("builds nothing when the finding did not fire", () => {
@@ -174,20 +171,25 @@ describe("buildFixKit", () => {
     });
     const table = (rows: ReturnType<typeof rival>[]) => ({ rows, gaps: [], note: "" });
 
-    it("gives a fill-in FAQPage when most competitors have one and the page has no questions to build it from", () => {
-      const kit = buildFixKit(snapshot(), [], null, table([rival("a.example", ["FAQPage"]), rival("b.example", ["FAQPage"])]));
-      const item = kit.find((k) => k.id === "competitor-schema-faqpage")!;
+    it("gives a fill-in Product when most competitors have one", () => {
+      const kit = buildFixKit(snapshot(), [], null, table([rival("a.example", ["Product"]), rival("b.example", ["Product"])]));
+      const item = kit.find((k) => k.id === "competitor-schema-product")!;
       const json = JSON.parse(item.content);
-      expect(json["@type"]).toBe("FAQPage");
+      expect(json["@type"]).toBe("Product");
       expect(JSON.stringify(json)).toContain("REPLACE");
       expect(item.note).toMatch(/a\.example, b\.example/);
       expect(item.forFindings).toEqual([]);
     });
 
     it("does not add a fill-in when the page already has that type", () => {
-      const s = snapshot('<html><head><script type="application/ld+json">{"@type":"FAQPage","mainEntity":[]}</script></head><body></body></html>');
-      const kit = buildFixKit(s, [], null, table([rival("a.example", ["FAQPage"])]));
-      expect(kit.some((k) => k.id === "competitor-schema-faqpage")).toBe(false);
+      const s = snapshot('<html><head><script type="application/ld+json">{"@type":"Product","name":"Shelf"}</script></head><body></body></html>');
+      const kit = buildFixKit(s, [], null, table([rival("a.example", ["Product"])]));
+      expect(kit.some((k) => k.id === "competitor-schema-product")).toBe(false);
+    });
+
+    it("does not offer FAQPage however many competitors publish it", () => {
+      const kit = buildFixKit(snapshot(), [], null, table([rival("a.example", ["FAQPage"]), rival("b.example", ["FAQPage"])]));
+      expect(kit.some((k) => /faqpage/i.test(k.id))).toBe(false);
     });
 
     it("does not add one when only a minority of competitors have the type", () => {
@@ -202,12 +204,6 @@ describe("buildFixKit", () => {
       expect(json.telephone).toContain("+61");
       expect(json.email).toBe("hello@example.com");
       expect(JSON.stringify(json.address)).toContain("REPLACE");
-    });
-
-    it("leaves a built-from-the-page schema alone and does not duplicate it", () => {
-      const faq = `<html><head><title>Help</title></head><body><h1>Help</h1>${[1, 2, 3].map((i) => `<h2>Question ${i} about delivery?</h2><p>${"word ".repeat(30)}</p>`).join("")}</body></html>`;
-      const kit = buildFixKit(snapshot(faq), modulesWith("citation:schema-fit"), null, table([rival("a.example", ["FAQPage"])]));
-      expect(kit.filter((k) => /faqpage/i.test(k.id))).toHaveLength(1);
     });
   });
 

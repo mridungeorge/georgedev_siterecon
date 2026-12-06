@@ -46,12 +46,8 @@ describe("siteEntity", () => {
 describe("schemaGaps", () => {
   const faq = `<body><h1>Help</h1><h2>How long is delivery?</h2><p>${words(30)}</p><h2>Can I return it?</h2><p>${words(30)}</p><h2>Do you ship overseas?</h2><p>${words(30)}</p></body>`;
 
-  it("finds FAQ content with no FAQPage schema and builds the JSON-LD from the page", () => {
-    const gaps = schemaGaps(snap(faq));
-    expect(gaps).toHaveLength(1);
-    expect(gaps[0]).toMatchObject({ type: "FAQPage", url: URL_ });
-    const q = (gaps[0]!.snippet as { mainEntity: { name: string }[] }).mainEntity;
-    expect(q.map((x) => x.name)).toEqual(["How long is delivery?", "Can I return it?", "Do you ship overseas?"]);
+  it("does not treat FAQ content without FAQPage schema as a gap (Google retired FAQ rich results in May 2026)", () => {
+    expect(schemaGaps(snap(faq))).toEqual([]);
   });
 
   it("finds nothing when the matching schema is already there", () => {

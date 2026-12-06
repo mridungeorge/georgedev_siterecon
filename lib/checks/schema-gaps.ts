@@ -2,6 +2,7 @@ import * as cheerio from "cheerio";
 import type { SiteSnapshot } from "@/lib/snapshot";
 import { analysePage, siteEntity, type PageAnalysis } from "./page-analysis";
 
+// "FAQPage" stays in GapType so reports stored before May 2026 still load. It is no longer produced.
 // Finds pages whose content calls for a kind of structured data they do not have, and builds the
 // JSON-LD to add from the page itself. A value is copied from the page or left out: the builder never
 // invents a price, a rating or a date.
@@ -57,18 +58,9 @@ function fitForPage(a: PageAnalysis, entity: string | null, isHome: boolean): Pa
     }
   })();
 
-  const pairs = faqPairs($);
-  if (pairs.length >= 3) detected.push("FAQPage");
-  if (pairs.length >= 3 && !has("FAQPage", "QAPage")) {
-    gaps.push({
-      url: a.url, type: "FAQPage", reason: `${pairs.length} question headings, each with an answer`,
-      snippet: {
-        "@context": "https://schema.org", "@type": "FAQPage",
-        mainEntity: pairs.slice(0, 10).map((p) => ({ "@type": "Question", name: p.q, acceptedAnswer: { "@type": "Answer", text: clip(p.a, 500) } })),
-      },
-      note: "Built from the question headings and the paragraph under each. The answers in the markup must match what visitors see.",
-    });
-  }
+  // FAQ content is not treated as a gap. Google stopped showing FAQ rich results on 7 May 2026, and its
+  // guidance says no special markup is needed for AI answers, so adding FAQPage earns nothing in Google.
+  // The questions still count where they matter: as headings with an answer beneath (geo:question-headings).
 
   const isArticle =
     !isHome &&

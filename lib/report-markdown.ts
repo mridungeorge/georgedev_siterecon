@@ -126,6 +126,19 @@ export function reportToMarkdown(report: Report): string {
       out.push("");
     }
   }
+  if (ins?.aiAccess) {
+    const a = ins.aiAccess;
+    const role = { search: "AI search", google: "Google", user: "User-requested", training: "Training" } as const;
+    const say = (v: boolean | null) => (v === null ? "not stated" : v ? "allowed" : "refused");
+    out.push("## AI crawler access", "", "What robots.txt lets each AI crawler do. Blocking a training crawler is a choice, not a problem.", "", "| Crawler | Kind | robots.txt | What it governs |", "|---|---|---|---|");
+    for (const c of a.crawlers) out.push(`| ${esc(c.bot)} | ${role[c.role]} | ${c.allowed ? "allowed" : "blocked"} | ${esc(c.governs)} |`);
+    out.push("");
+    out.push(a.signals
+      ? `- Usage preferences in robots.txt: search ${say(a.signals.search)}, use in AI answers ${say(a.signals.aiInput)}, AI training ${say(a.signals.aiTrain)} (${a.signals.lines.map(code).join(", ")})`
+      : "- Usage preferences in robots.txt: none declared (no Content-Signal or Content-Usage line)");
+    out.push(`- Snippet rules: ${a.snippetBlock ? `${code(a.snippetBlock)} keeps the page out of Google's AI Overviews and AI Mode` : "nothing stops Google quoting the page in AI Overviews and AI Mode"}`);
+    out.push(`- llms.txt: ${a.llmsTxt ? "present" : "absent"} (Google does not use it)`, "");
+  }
   if (ins?.vitals) {
     const v = ins.vitals;
     out.push("## Core Web Vitals, mapped", "", "One mobile lab run from Google PageSpeed.", "");

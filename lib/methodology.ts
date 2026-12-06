@@ -35,6 +35,8 @@ export const LABELS: Record<string, string> = {
   "structured-data": "Has structured data (JSON-LD)", "open-graph": "Has social preview tags",
   hsts: "Sends an HSTS header", "not-truncated": "The HTML is under 2 MB", "mobile-layout": "Fits a phone screen (only when a browser render ran)",
   "json-ld-valid": "Every structured data block is valid JSON", "schema-complete": "Structured data has its required properties and no template text",
+  "schema-current": "No structured data of a type Google has retired, such as HowTo (only when the page has structured data)",
+  "robots-reachable": "robots.txt does not answer with a server error, which crawlers treat as a block on the whole site (only when it does)",
   "canonical-valid": "The canonical link points at the page itself", "heading-order": "Heading levels step down one at a time",
   "security-headers": "Sends nosniff, frame protection and a referrer policy", "image-dimensions": "Images have width and height so the layout does not jump",
   "internal-links": "The homepage links to at least two other pages", "broken-links": "No followed internal link leads to an error page",
@@ -56,7 +58,9 @@ export const LABELS: Record<string, string> = {
   "freshness-signals": "A machine-readable date shows when the page was last updated",
   "content-in-html": "The content is in the HTML, not only added by JavaScript", "organisation-schema": "Organisation schema identifies the business",
   "question-headings": "Questions are answered under question headings", "citable-passage": "Has a 40 to 200 word paragraph that can be quoted",
-  "llms-txt": "Has an llms.txt file (a small bonus)",
+  "llms-txt": "Has an llms.txt file (one point: Google does not use it, some other AI tools do)",
+  "ai-snippets": "No nosnippet or max-snippet:0 rule, which would also keep the page out of Google's AI Overviews and AI Mode",
+  "ai-usage-signals": "robots.txt usage preferences (Content-Signal or Content-Usage) do not refuse search or use in AI answers (only when robots.txt declares any)",
   // Content and conversion
   "cta-present": "Has a clear call to action", "headline-clear": "The headline is 3 to 20 words", "contact-info": "Has a way to contact the business",
   "trust-signals": "Shows social proof (reviews, ratings, guarantees)", navigation: "Has a menu with three or more links",
@@ -98,18 +102,18 @@ export const LABELS: Record<string, string> = {
   // AI citation potential
   "entity-early": "The first paragraph names the business",
   definition: "An opening sentence says plainly what the business does",
-  "answer-passage": "Has a self-contained passage of about 134 to 167 words (a 40 to 200 word paragraph earns half)",
+  "answer-passage": "Has a self-contained passage of about 134 to 167 words (a 40 to 200 word paragraph earns half). A readability heuristic: Google says there is no ideal length",
   facts: "States at least three concrete figures an AI can quote",
   structure: "No paragraph runs over 200 words, and long pages have subheadings",
   clarity: "Few unsupported superlatives, and acronyms are spelled out",
-  "schema-fit": "Content that calls for FAQPage, Article or Product has that structured data",
+  "schema-fit": "Content that calls for Article or Product has that structured data",
   authority: "Article pages of 300 words or more link to at least two outside sources",
   "external-authority": "The domain has a link-based rank of 3 or more, a Wikidata entry, or is discussed on Hacker News (score only, when measured)",
 };
 
 const SOURCES: Record<ModuleRubric["module"], string> = {
   technical: "A plain fetch of the homepage and up to ten inner pages, robots.txt, the sitemap and the response headers. No AI.",
-  geo: "The same fetch, read for AI search crawler rules (ChatGPT search, Claude search, Perplexity, Google), the text in the HTML, structured data and dates. Blocking an AI training crawler such as GPTBot is shown as a choice, never as a problem. No AI.",
+  geo: "The same fetch, read for AI search crawler rules (ChatGPT search, Claude search, Perplexity, Google), snippet rules that also apply to Google's AI Overviews and AI Mode, usage preferences declared in robots.txt, the text in the HTML, structured data and dates. Blocking an AI training crawler such as GPTBot, or refusing AI training in a usage preference, is shown as a choice, never as a problem. The report also lists every AI crawler it knows with what each one governs. No AI.",
   content: "Fixed checks on the page text (80 points), plus a small AI review (20 points). The AI's answers only count when they quote a specific passage that is really on the page.",
   marketing: "Fixed checks on the page's own HTML (70 points): measurement tags, lead capture, a visible offer, a content hub, review markup, risk reversal, specific proof and contact channels. Plus a messaging review by AI (30 points) whose answers only count when they quote a specific passage that is really on the page.",
   performance: "Google PageSpeed Insights, one mobile lab run. Needs a free API key. Each vital earns full marks when good, half in Google's needs-improvement band and none when poor; the overall speed score earns its share in proportion.",

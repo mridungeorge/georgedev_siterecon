@@ -44,7 +44,7 @@ describe("runTechnicalChecks", () => {
     const outcomes = runTechnicalChecks(goodSnap());
     expect(failed(outcomes)).toEqual([]);
     // sitemap-quality and robots-sitemap only exist when there is a sitemap and a robots.txt, so they add to the total
-    const optional = new Set(["sitemap-quality", "robots-sitemap", "mobile-layout"]);
+    const optional = new Set(["sitemap-quality", "robots-sitemap", "mobile-layout", "schema-current"]);
     expect(outcomes.filter((o) => !optional.has(o.id)).reduce((sum, o) => sum + o.weight, 0)).toBe(100);
     expect(outcomes.map((o) => o.id)).toEqual(expect.arrayContaining(["sitemap-quality", "robots-sitemap"]));
   });
@@ -335,7 +335,7 @@ describe("multi-page checks (only when inner pages were read)", () => {
     expect(finding(outcomes, "pages-content").evidence[0].note).toMatch(/words/);
   });
   it("keeps the weights of the always-on checks at 100 whether or not inner pages were read", () => {
-    const always = (outs: ReturnType<typeof runTechnicalChecks>) => outs.filter((o) => !/^(pages-|sitemap-quality|robots-sitemap|mobile-layout)/.test(o.id)).reduce((s, o) => s + o.weight, 0);
+    const always = (outs: ReturnType<typeof runTechnicalChecks>) => outs.filter((o) => !/^(pages-|sitemap-quality|robots-sitemap|mobile-layout|schema-current)/.test(o.id)).reduce((s, o) => s + o.weight, 0);
     expect(always(run(GOOD_PAGE))).toBe(100);
     expect(always(runTechnicalChecks(goodSnap()))).toBe(100);
   });
@@ -444,5 +444,40 @@ describe("article-authorship (only on pages that declare an article)", () => {
   });
   it("treats an empty author name as missing", () => {
     expect(failed(withSchema('{"@type":"NewsArticle","headline":"H","author":{"name":"  "},"datePublished":"2026-01-02"}'))).toContain("article-authorship");
+  });
+});
+
+describe("schema-current (only when the page has structured data)", () => {
+  const withSchema = (json: string) => withBody(GOOD.replace("</head>", `<script type="application/ld+json">${json}</script></head>`));
+
+  it("flags HowTo markup, which Google stopped showing, and says when", () => {
+    const outcomes = runTechnicalChecks(withSchema('{"@context":"https://schema.org","@type":"HowTo","name":"Fit a shelf"}'));
+    expect(failed(outcomes)).toEqual(["schema-current"]);
+    expect(finding(outcomes, "schema-current").title).toMatch(/HowTo/);
+    expect(finding(outcomes, "schema-current").evidence[0].note).toMatch(/2023/);
+  });
+  it("leaves FAQPage alone: it earns no rich result since May 2026 but does no harm", () => {
+    const json = '{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Q?","acceptedAnswer":{"@type":"Answer","text":"A."}}]}';
+    expect(failed(runTechnicalChecks(withSchema(json)))).toEqual([]);
+  });
+  it("is not scored on a page with no structured data", () => {
+    expect(runTechnicalChecks(snap("<html><body></body></html>")).some((o) => o.id === "schema-current")).toBe(false);
+  });
+});
+
+describe("robots-reachable (only when robots.txt answered with a server error)", () => {
+  it("flags a robots.txt that returns a 5xx, which crawlers read as a block on the whole site", () => {
+    const s = goodSnap();
+    s.robotsStatus = 503;
+    const outcomes = runTechnicalChecks(s);
+    expect(failed(outcomes)).toContain("robots-reachable");
+    expect(finding(outcomes, "robots-reachable").evidence[0]).toMatchObject({ url: "https://example.com/robots.txt", note: "returned HTTP 503" });
+  });
+  it("says nothing for a working or a missing robots.txt", () => {
+    for (const status of [200, 404]) {
+      const s = goodSnap();
+      s.robotsStatus = status;
+      expect(runTechnicalChecks(s).some((o) => o.id === "robots-reachable")).toBe(false);
+    }
   });
 });

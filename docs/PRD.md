@@ -66,7 +66,7 @@ The VM is a GCP e2-micro (shared core, 1 GB RAM, 0.25-vCPU baseline with bursts)
 1. **Fetch.** Raw HTML and rendered DOM for the homepage and up to 5 key pages (picked from nav links and the sitemap). Desktop and mobile above-the-fold screenshots. Also `robots.txt`, `sitemap.xml` and `llms.txt`.
 2. **Checks 2 to 5 run in parallel** after fetch:
    - **Technical SEO.** Title, meta description, headings, canonicals, indexability, robots and sitemap, internal links, images and alt text, schema, security headers, mobile viewport, and Core Web Vitals from PageSpeed Insights.
-   - **AI/GEO.** GPTBot, ClaudeBot, PerplexityBot and Google-Extended access; `llms.txt`; structured data; passage-level citability.
+   - **AI/GEO.** Access for the AI search crawlers (OAI-SearchBot, Claude-SearchBot, PerplexityBot, Googlebot), which is scored, and a table of every known AI crawler with what it governs, which is not; snippet rules that also keep a page out of Google's AI Overviews and AI Mode (`nosnippet`, `max-snippet:0`); usage preferences in `robots.txt` (`Content-Signal`, `Content-Usage`); `llms.txt` (one point, since Google does not use it); structured data; passage-level citability. Blocking a training crawler or refusing AI training is a choice, never a finding. Reviewed against publisher documentation in December 2026 (see section 14).
    - **Content and conversion.** A vision-capable model reads the screenshots and page text, guided by the `cro`, `copywriting` and `seo-audit` prompts.
    - **Social (public).** Extract social links from the site, then read each profile with Agent-Reach or Scrapling. Check presence, link health, bio and brand consistency, and visible activity. Search Reddit and Hacker News for public mentions.
 3. **Competitors.** Discovery has a zero-quota baseline: the LLM reads the site's content, names the industry and proposes six candidate competitors, and the Tier 1 fetcher then confirms each one is a live site in the same industry. The best three are kept and labelled "AI-suggested, verified live". When search quota is available, a search provider (section 13) improves the candidates. The same lightweight technical, GEO and social-presence checks run on each, which gives the comparison table.
@@ -229,3 +229,19 @@ Goal: zero marginal cost, with no way for a traffic spike or a bug to create a b
 4. A US$1 GCP budget alert warns early. An alert does not stop spending, so the caps above are the real protection.
 
 **Expected cost: US$0 a month in normal use**, with a possible few cents of Australian egress at high traffic.
+
+## 14. Search guidance review, December 2026
+
+The checks were reviewed against Google Search Central's 2026 changelog and generative AI guide, each AI vendor's crawler documentation, the Content Signals and IETF AI Preferences drafts, and three open-source audit projects (claude-seo, marketingskills, agent-readiness-mcp). What changed:
+
+| Guidance | Change in SiteRecon |
+|---|---|
+| Google retired FAQ rich results on 7 May 2026 and says no special markup is needed for AI answers. | FAQPage is no longer treated as missing markup, built in the fix kit or suggested from competitors. Having it is not reported. |
+| HowTo (2023) and SpecialAnnouncement (2025) results are retired. | `technical:schema-current` reports them, at low severity. |
+| `nosnippet` and `max-snippet:0` also apply to AI Overviews and AI Mode. | `geo:ai-snippets`. |
+| Google does not use `llms.txt` (confirmed June 2026). | `geo:llms-txt` drops from 4 points to 1. |
+| Vendors now run separate search, user-requested and training crawlers. | The crawler list grows from 9 to 21 and is shown in the report. The scored four are unchanged. |
+| Usage preferences can be declared in `robots.txt`. | `geo:ai-usage-signals`, only when a site declares any. |
+| RFC 9309: a 5xx `robots.txt` means "disallow everything". | `technical:robots-reachable`, and the snapshot records the status. |
+
+Deliberately not added: probes for agent protocols (MCP server cards, A2A cards, API catalogs, Markdown negotiation, Web Bot Auth). They would add requests to every audited site, they apply to sites that expose an API, and no search engine uses them. The passage-length heuristic stays, labelled as a heuristic, because Google says there is no ideal length.

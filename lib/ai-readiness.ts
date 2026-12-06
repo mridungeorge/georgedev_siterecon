@@ -19,6 +19,9 @@ export const READINESS_COMPONENTS: ComponentDef[] = [
       { module: "geo", id: "ai-crawler-perplexitybot", weight: 10, gap: "Perplexity is blocked in robots.txt" },
       { module: "geo", id: "ai-crawler-googlebot", weight: 6, gap: "Googlebot (and so AI Overviews) is blocked in robots.txt" },
       { module: "technical", id: "indexable", weight: 10, gap: "the page is set to noindex" },
+      { module: "geo", id: "ai-snippets", weight: 10, gap: "a no-snippet rule keeps the page out of Google's AI answers" },
+      { module: "geo", id: "ai-usage-signals", weight: 8, gap: "robots.txt asks crawlers not to use the site for search or AI answers" },
+      { module: "technical", id: "robots-reachable", weight: 10, gap: "robots.txt answers with a server error, which crawlers read as a full block" },
     ],
   },
   {
@@ -66,7 +69,7 @@ export const READINESS_COMPONENTS: ComponentDef[] = [
     id: "freshness", label: "Freshness signals", weight: 8,
     members: [
       { module: "geo", id: "freshness-signals", weight: 4, gap: "nothing says when the page was updated" },
-      { module: "geo", id: "llms-txt", weight: 2, gap: "there is no llms.txt" },
+      { module: "geo", id: "llms-txt", weight: 1, gap: "there is no llms.txt" },
     ],
   },
 ];

@@ -103,7 +103,13 @@ export const TRUTH: Record<string, Truth> = {
 
   // Crawlability and citation potential: one problem each, on the otherwise healthy site.
   "canonical-to-home": { expect: ["crawl:canonical-consistency"], absent: ["technical:canonical-valid"], exact: true },
-  "faq-no-schema": { expect: ["citation:schema-fit"], absent: ["geo:question-headings"], exact: true },
+  "faq-no-schema": { expect: [], exact: true },
+  // Search guidance as of December 2026: snippet rules, usage preferences, retired markup, a failing robots.txt.
+  "no-snippet": { expect: ["geo:ai-snippets"], absent: ["technical:indexable"], exact: true },
+  "ai-input-refused": { expect: ["geo:ai-usage-signals"], absent: ["geo:ai-crawler-oai-searchbot"], exact: true },
+  "ai-train-refused": { expect: [], exact: true },
+  "retired-schema": { expect: ["technical:schema-current"], absent: ["technical:json-ld-valid"], exact: true },
+  "robots-error": { expect: ["technical:robots-reachable", "technical:robots-txt"], absent: ["geo:ai-crawler-googlebot"] },
   "wall-of-text": { expect: ["citation:structure"], absent: ["geo:citable-passage"], exact: true },
   "vague-claims": { expect: ["citation:clarity"], exact: true },
   "no-entity-opening": { expect: ["citation:entity-early"], absent: ["citation:definition"], exact: true },

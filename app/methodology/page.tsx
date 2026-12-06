@@ -58,6 +58,49 @@ export default async function MethodologyPage() {
       ))}
 
       <section className="mt-10">
+        <h2 className="text-xl font-semibold">Guidance these checks follow</h2>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          Last reviewed against the publishers&apos; own documentation in December 2026. Where a check rests on a rule of thumb instead of a
+          published rule, its label says so.
+        </p>
+        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm">
+          <li>
+            <strong>Google&apos;s AI features are still search.</strong> Google&apos;s guide to its generative AI features (May 2026) says a page needs to be
+            indexed and allowed a snippet, and that no special file, markup or chunking is required. So <code>nosnippet</code> and{" "}
+            <code>max-snippet:0</code> are reported: Google documents that they also keep a page out of AI Overviews and AI Mode.
+          </li>
+          <li>
+            <strong>llms.txt is worth one point.</strong> Google confirmed in June 2026 that Search does not use it and that it neither helps nor
+            harms. Some other AI tools read it.
+          </li>
+          <li>
+            <strong>FAQ markup is no longer asked for.</strong> Google stopped showing FAQ rich results on 7 May 2026, so the report no longer asks
+            for FAQPage markup or builds it. Questions answered in plain headings still count. HowTo and SpecialAnnouncement markup, which Google
+            retired earlier, is reported as doing nothing.
+          </li>
+          <li>
+            <strong>Each AI crawler is listed with what it governs,</strong> from the operators&apos; own pages: OpenAI, Anthropic, Perplexity, Google,
+            Apple, Meta, Amazon, Mistral and DuckDuckGo. Only OAI-SearchBot, Claude-SearchBot, PerplexityBot and Googlebot affect the score.
+            Several operators say their user-requested fetchers may not follow robots.txt, and the table says which.
+          </li>
+          <li>
+            <strong>Usage preferences in robots.txt are read in both spellings:</strong> Cloudflare&apos;s <code>Content-Signal</code> and the IETF
+            AI Preferences draft&apos;s <code>Content-Usage</code>, which is not yet a standard. Refusing search or use in AI answers is reported.
+            Refusing AI training is a choice.
+          </li>
+          <li>
+            <strong>A robots.txt that answers with a server error</strong> is reported as critical, because the robots standard (RFC 9309) tells
+            crawlers to treat it as a block on the whole site.
+          </li>
+          <li>
+            <strong>Not checked, because it cannot be seen from outside:</strong> whether the site is included in Search Console&apos;s generative AI
+            features, and how often it is actually cited. Agent protocols such as MCP server cards, Markdown content negotiation and Web Bot Auth
+            are not checked either: they matter to sites that expose an API or run a bot, and no search engine uses them for ranking.
+          </li>
+        </ul>
+      </section>
+
+      <section className="mt-10">
         <h2 className="text-xl font-semibold">How a scan runs</h2>
         <PipelineDiagram />
         <ul className="mt-4 list-disc space-y-2 pl-5 text-sm">

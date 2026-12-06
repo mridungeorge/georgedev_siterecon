@@ -10,11 +10,16 @@ const site = { technical: 70, geo: 70, platforms: [], schemaTypes: [] as string[
 
 describe("competitor evidence", () => {
   it("names the competitors that publish a schema type the site lacks, and says exactly what to add", () => {
-    const gaps = computeGaps({ ...site, schemaTypes: ["Organization"] }, [row("a.example", { schemaTypes: ["Organization", "FAQPage"] }), row("b.example", { schemaTypes: ["FAQPage"] }), row("c.example")]);
-    const line = gaps.find((g) => g.includes("FAQPage"))!;
+    const gaps = computeGaps({ ...site, schemaTypes: ["Organization"] }, [row("a.example", { schemaTypes: ["Organization", "Product"] }), row("b.example", { schemaTypes: ["Product"] }), row("c.example")]);
+    const line = gaps.find((g) => g.includes("Product"))!;
     expect(line).toMatch(/a\.example, b\.example/);
-    expect(line).toMatch(/mainEntity/);
+    expect(line).toMatch(/priceCurrency/);
     expect(line).toMatch(/you do not/i);
+  });
+
+  it("does not push FAQPage or HowTo, which Google no longer shows", () => {
+    const rows = [row("a.example", { schemaTypes: ["FAQPage", "HowTo"] }), row("b.example", { schemaTypes: ["FAQPage", "HowTo"] })];
+    expect(computeGaps({ ...site, schemaTypes: ["Organization"] }, rows).join(" ")).not.toMatch(/FAQPage|HowTo/);
   });
 
   it("says nothing about a schema type the site already has", () => {

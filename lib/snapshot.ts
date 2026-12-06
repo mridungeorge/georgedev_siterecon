@@ -35,6 +35,8 @@ export interface SiteSnapshot {
   pages: SafeResponse[];
   robotsTxt: string | null;
   robots: RobotsRules | null;
+  /** The HTTP status robots.txt answered with. Missing when the request itself failed. */
+  robotsStatus?: number;
   sitemapUrl: string | null;
   sitemapXml: string | null;
   llmsTxt: string | null;
@@ -83,9 +85,15 @@ async function fetchText(url: string, fetchPage: PageFetcher): Promise<string | 
   }
 }
 
-async function loadRobots(origin: string, fetchPage: PageFetcher): Promise<{ txt: string | null; rules: RobotsRules | null }> {
-  const txt = await fetchText(`${origin}/robots.txt`, fetchPage);
-  return { txt, rules: txt === null ? null : parseRobots(txt) };
+async function loadRobots(origin: string, fetchPage: PageFetcher): Promise<{ txt: string | null; rules: RobotsRules | null; status?: number }> {
+  try {
+    const res = await fetchPage(`${origin}/robots.txt`);
+    // A missing file and an HTML error page both count as absent.
+    const txt = res.status !== 200 || res.contentType.includes("html") || /^\s*</.test(res.body) ? null : res.body;
+    return { txt, rules: txt === null ? null : parseRobots(txt), status: res.status };
+  } catch {
+    return { txt: null, rules: null };
+  }
 }
 
 function internalLinks(html: string, base: string, origin: string): string[] {
@@ -238,6 +246,7 @@ export async function collectSnapshot(
       pages,
       robotsTxt: robots.txt,
       robots: robots.rules,
+      ...(robots.status === undefined ? {} : { robotsStatus: robots.status }),
       sitemapUrl: sitemapXml ? sitemapUrl : null,
       sitemapXml,
       llmsTxt,
