@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatDate } from "@/lib/format-date";
 import { readScorecards } from "@/lib/accuracy";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ export default function AccuracyPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 sm:py-24">
-      <p className="mb-3 text-xs uppercase tracking-widest text-[var(--muted)]"><Link href="/">SiteRecon</Link> · accuracy</p>
+      <p className="mb-3 text-xs uppercase tracking-widest text-[var(--muted)]"><Link href="/" className="inline-flex min-h-[44px] items-center">SiteRecon</Link> · accuracy</p>
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">How SiteRecon is tested</h1>
       <p className="mt-4 text-[var(--muted)]">
         Every change is checked by running the real audit over a set of small websites built to contain known problems, and the check fails if it
@@ -36,7 +37,7 @@ export default function AccuracyPage() {
             <ul className="mt-4 space-y-1 text-sm">
               <li>{card.evidenceValid ? "✓" : "✗"} Every finding carries evidence from the page.</li>
               <li>{card.deterministic ? "✓" : "✗"} Running the same site twice gives the same result.</li>
-              <li className="text-[var(--muted)]">Last run {card.ranOn}. The build fails below {(card.recallFloor * 100).toFixed(0)}% recall or on any false alarm.</li>
+              <li className="text-[var(--muted)]">Last run {formatDate(card.ranOn)}. The build fails below {(card.recallFloor * 100).toFixed(0)}% recall or on any false alarm.</li>
             </ul>
             {card.failures.length > 0 && (
               <ul className="mt-3 list-disc pl-5 text-sm text-[var(--bad)]">{card.failures.map((f) => <li key={f}>{f}</li>)}</ul>
@@ -63,7 +64,7 @@ export default function AccuracyPage() {
         <h2 className="text-xl font-semibold">Attacks on the tool itself</h2>
         {adversarial ? (
           <>
-            <p className="mt-2 text-sm">{adversarial.passed} of {adversarial.total} cases held (last run {adversarial.ranOn}).</p>
+            <p className="mt-2 text-sm">{adversarial.passed} of {adversarial.total} cases held (last run {formatDate(adversarial.ranOn)}).</p>
             <ul className="mt-3 space-y-1 text-sm">
               {adversarial.cases.map((c) => <li key={c.name}>{c.passed ? "✓" : "✗"} {c.name}</li>)}
             </ul>
@@ -73,7 +74,7 @@ export default function AccuracyPage() {
         )}
       </section>
 
-      <p className="mt-12 text-sm text-[var(--muted)]"><Link href="/methodology" className="underline">What is checked and how it is scored →</Link></p>
+      <p className="mt-12 text-sm text-[var(--muted)]"><Link href="/methodology" className="inline-flex min-h-[44px] items-center underline">What is checked and how it is scored →</Link></p>
     </main>
   );
 }

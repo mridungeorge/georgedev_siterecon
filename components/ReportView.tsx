@@ -1,4 +1,5 @@
 "use client";
+import { formatDate } from "@/lib/format-date";
 import { useState } from "react";
 import Link from "next/link";
 import type { Finding, FixKitItem, ModuleResult, Report } from "@/lib/pipeline/schemas";
@@ -22,7 +23,7 @@ const SEVERITY_BAR: Record<Finding["severity"], string> = {
 };
 
 const scoreColor = (n: number | null) => (n === null ? "text-muted" : n >= 80 ? "text-live" : n >= 50 ? "text-ink" : "text-alert");
-const button = "rounded border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent";
+const button = "inline-flex min-h-[44px] items-center rounded border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent";
 
 function SectionLabel({ n, children }: { n: string; children: React.ReactNode }) {
   return (
@@ -172,7 +173,7 @@ export default function ReportView({ report, permalink = true }: { report: Repor
   return (
     <div className="space-y-10">
       <p className="font-mono text-xs text-muted">
-        Audit of <span className="break-all text-ink-soft">{report.url}</span> · {new Date(report.createdAt).toLocaleString()} · {report.pagesScanned.length} page
+        Audit of <span className="break-all text-ink-soft">{report.url}</span> · {formatDate(report.createdAt)} · {report.pagesScanned.length} page
         {report.pagesScanned.length === 1 ? "" : "s"} read
       </p>
 

@@ -11,7 +11,7 @@ export default async function MethodologyPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 sm:py-24">
-      <p className="mb-3 text-xs uppercase tracking-widest text-[var(--muted)]"><Link href="/">SiteRecon</Link> · methodology</p>
+      <p className="mb-3 text-xs uppercase tracking-widest text-[var(--muted)]"><Link href="/" className="inline-flex min-h-[44px] items-center">SiteRecon</Link> · methodology</p>
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">What is checked, and how it is scored</h1>
       <p className="mt-4 text-[var(--muted)]">
         A module score is the share of its check weight that passed, worked out in code. The overall score is the weighted mean of the modules
@@ -108,7 +108,7 @@ export default async function MethodologyPage() {
           <li><strong>Graceful degradation.</strong> Only the fetch step can fail a scan. If the AI, PageSpeed or the browser is unavailable, that part says &quot;could not check&quot; and the full deterministic report still arrives.</li>
           <li><strong>Defence in depth.</strong> URL allowlist, connect-time address checks against private ranges, size, time and redirect caps, robots.txt, per-visitor and per-site rate limits, and a container firewall around the browser.</li>
           <li><strong>Bounded work.</strong> Each outside-service step has its own time budget, and the whole scan has a nine-minute ceiling.</li>
-          <li><strong>Observable.</strong> Every report records how long each step took and how it ended. See <Link href="/telemetry" className="underline">telemetry</Link>.</li>
+          <li><strong>Observable.</strong> Every report records how long each step took and how it ended. See <Link href="/telemetry" className="inline-flex min-h-[44px] items-center underline">telemetry</Link>.</li>
         </ul>
       </section>
 
@@ -143,7 +143,7 @@ export default async function MethodologyPage() {
           <li>Scan private or internal addresses.</li>
           <li>Present the AI&apos;s opinion as a measurement. Anything the AI says must quote your page or it is dropped.</li>
         </ul>
-        <p className="mt-6 text-sm text-[var(--muted)]"><Link href="/accuracy" className="underline">How these checks are tested →</Link></p>
+        <p className="mt-6 text-sm text-[var(--muted)]"><Link href="/accuracy" className="inline-flex min-h-[44px] items-center underline">How these checks are tested →</Link></p>
       </section>
     </main>
   );

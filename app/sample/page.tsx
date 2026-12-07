@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatDate } from "@/lib/format-date";
 import ReportView from "@/components/ReportView";
 import { ReportSchema } from "@/lib/pipeline/schemas";
 import raw from "@/content/sample-report.json";
@@ -15,11 +16,11 @@ export default function SamplePage() {
     <div className="min-h-screen bg-ground px-6 py-16">
       <main className="mx-auto w-full max-w-4xl">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
-          <Link href="/" className="hover:text-accent">SiteRecon</Link> · sample report
+          <Link href="/" className="inline-flex min-h-[44px] items-center hover:text-accent">SiteRecon</Link> · sample report
         </p>
         <div className="mt-4 rounded border border-line bg-surface px-4 py-3 text-sm text-ink-soft">
-          This is a real scan of <span className="text-ink">{report.domain}</span>, generated on {report.createdAt.slice(0, 10)} and saved. It is not live: your own scan
-          will read your own site just now. <Link href="/" className="text-accent underline">Run your own audit</Link>
+          This is a real scan of <span className="text-ink">{report.domain}</span>, generated on {formatDate(report.createdAt)} and saved. It is not live: your own scan
+          will read your own site just now. <Link href="/" className="inline-flex min-h-[44px] items-center text-accent underline">Run your own audit</Link>
         </div>
         <div className="mt-8">
           <ReportView report={report} permalink={false} />

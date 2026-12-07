@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Schibsted_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import SiteFooter from "@/components/SiteFooter";
 
 // The same two typefaces as RepoRecon.
 const display = Schibsted_Grotesk({
@@ -18,7 +19,7 @@ const DESCRIPTION = "Evidence-based audits for AI visibility, technical health a
 
 export const metadata: Metadata = {
   // Link previews need a full address for the image in app/opengraph-image.tsx.
-  metadataBase: new URL(process.env.SITE_URL ?? "https://siterecon.georgemridun.dev"),
+  metadataBase: new URL("https://siterecon.georgemridun.dev"),
   title: TITLE,
   description: DESCRIPTION,
   openGraph: { title: TITLE, description: DESCRIPTION, siteName: "SiteRecon", type: "website" },
@@ -30,9 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${display.variable} ${jetbrainsMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-ground text-ink font-sans">
         {children}
-        <footer className="mt-auto border-t border-line px-4 py-6 text-center font-mono text-xs text-muted">
-          Built by <a href="https://georgemridun.dev" className="text-ink-soft underline transition-colors hover:text-accent">George Mridun → georgemridun.dev</a>
-        </footer>
+        <SiteFooter />
       </body>
     </html>
   );

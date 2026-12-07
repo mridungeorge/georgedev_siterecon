@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { formatDateTime } from "@/lib/format-date";
 import { useScanStream } from "@/lib/useScanStream";
 // Import from steps, not run: run pulls in server-only code and would break the client build.
 import { STEPS, type StepName } from "@/lib/pipeline/steps";
@@ -73,9 +74,7 @@ export default function Home() {
         </form>
         <p className="mt-3 font-mono text-xs text-muted">
           Free. Reads public pages only and respects robots.txt.{" "}
-          <Link href="/sample" className="underline hover:text-accent">Sample report</Link> ·{" "}
-          <Link href="/methodology" className="underline hover:text-accent">What is checked</Link> ·{" "}
-          <Link href="/accuracy" className="underline hover:text-accent">How it is tested</Link>
+          <Link href="/sample" className="inline-flex min-h-[44px] items-center underline hover:text-accent">See a sample report</Link>
         </p>
 
         {state.status !== "idle" && (
@@ -127,7 +126,7 @@ export default function Home() {
               <div className="mt-8 animate-fade-up">
                 {state.cachedAt && (
                   <p className="mb-6 font-mono text-xs text-muted">
-                    Showing the report from {new Date(state.cachedAt).toLocaleString()}. Sites are re-scanned at most once every 24 hours.
+                    Showing the report from {formatDateTime(state.cachedAt)}. Sites are re-scanned at most once every 24 hours.
                   </p>
                 )}
                 <ReportView report={state.report} />
